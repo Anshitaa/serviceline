@@ -1,0 +1,6 @@
+# Tests and the onboarding tool (needs a vector database, which the API does not).
+-r requirements.txt
+pytest==9.2.0
+pytest-asyncio==1.5.0
+chromadb==1.5.9
+numpy==2.5.5

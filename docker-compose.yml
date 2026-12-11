@@ -1,0 +1,31 @@
+# docker compose up --build
+#   API + dashboard  http://localhost:8000/dashboard/     voice test page  http://localhost:8000/voice
+#   Traces (Jaeger)  http://localhost:16686               Metrics (Prometheus)  http://localhost:9090
+services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      OTEL_SERVICE_NAME: serviceline
+      SERVICELINE_ENV: compose
+      SERVICELINE_LLM: ${SERVICELINE_LLM:-mock}
+      SERVICELINE_LOG_LEVEL: INFO
+      # keys are only needed for the real model / voice; leave unset to use the offline mock
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      DEEPGRAM_API_KEY: ${DEEPGRAM_API_KEY:-}
+      ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+      ELEVENLABS_VOICE_ID: ${ELEVENLABS_VOICE_ID:-}
+    depends_on: [jaeger]
+    restart: unless-stopped
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    environment: { COLLECTOR_OTLP_ENABLED: "true" }
+    ports: ["16686:16686"]   # UI; the API reaches OTLP/HTTP on 4318 over the compose network
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes: ["./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]
+    depends_on: [api]

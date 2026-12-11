@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ServiceLine voice test</title>
+<style>
+  body{font:15px system-ui;max-width:640px;margin:2rem auto;padding:0 1rem;color:#1a1a1a}
+  button{font:inherit;padding:.5rem 1rem;margin-right:.5rem} select{font:inherit;padding:.4rem}
+  #log{margin-top:1rem;border-top:1px solid #ddd;padding-top:1rem} .a{color:#0b5} .c{color:#036} .m{color:#888;font-size:13px}
+</style>
+<h2>ServiceLine voice test</h2>
+<p>Demo businesses only. Use headphones so the agent doesn't hear itself. Needs Deepgram and ElevenLabs keys on the server.</p>
+<select id="tenant"><option value="demo_hvac">HVAC</option><option value="demo_plumbing">Plumbing</option><option value="demo_pest">Pest control</option></select>
+<button id="start">Start call</button><button id="stop" disabled>Hang up</button>
+<div id="log"></div>
+<script>
+const log = (cls, t) => { const d = document.createElement('div'); d.className = cls; d.textContent = t; document.getElementById('log').prepend(d); };
+let ws, ctx, stream, node, playAt = 0, sources = [];
+const worklet = `class P extends AudioWorkletProcessor{process(i){const c=i[0][0];if(c)this.port.postMessage(c.slice());return true}}registerProcessor('p',P)`;
+function down(buf, from) { const r = from / 16000, out = new Int16Array(Math.floor(buf.length / r));
+  for (let i = 0; i < out.length; i++) { const s = Math.max(-1, Math.min(1, buf[Math.floor(i * r)])); out[i] = s < 0 ? s * 0x8000 : s * 0x7fff; } return out; }
+function play(bytes) { const i16 = new Int16Array(bytes.buffer, bytes.byteOffset, bytes.byteLength >> 1), f = new Float32Array(i16.length);
+  for (let i = 0; i < f.length; i++) f[i] = i16[i] / 0x8000;
+  const b = ctx.createBuffer(1, f.length, 16000); b.copyToChannel(f, 0); const s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination);
+  playAt = Math.max(playAt, ctx.currentTime); s.start(playAt); playAt += b.duration; sources.push(s); s.onended = () => sources = sources.filter(x => x !== s); }
+document.getElementById('start').onclick = async () => {
+  ctx = new AudioContext(); stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([worklet], { type: 'application/javascript' })));
+  node = new AudioWorkletNode(ctx, 'p'); ctx.createMediaStreamSource(stream).connect(node);
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/v1/voice/${document.getElementById('tenant').value}`);
+  ws.binaryType = 'arraybuffer';
+  node.port.onmessage = e => { if (ws.readyState === 1) ws.send(down(e.data, ctx.sampleRate).buffer); };
+  ws.onmessage = e => { if (typeof e.data !== 'string') return play(new Uint8Array(e.data)); const m = JSON.parse(e.data);
+    if (m.type === 'clear') { sources.forEach(s => { try { s.stop() } catch {} }); sources = []; playAt = 0; }
+    else if (m.type === 'transcript') log('c', 'Caller: ' + m.text); else if (m.type === 'reply') log('a', 'Agent: ' + m.text);
+    else if (m.type === 'metrics') log('m', `stt ${m.stt_ms?.toFixed(0)}ms · agent ${m.agent_ms.toFixed(0)}ms · tts first byte ${m.tts_ttfb_ms?.toFixed(0)}ms · to first audio ${m.time_to_first_audio_ms?.toFixed(0)}ms`);
+    else if (m.type === 'done') { log('m', `Call ended: ${m.outcome} ${m.job_id || ''}`); stop(); } else if (m.type === 'error') { log('m', 'Error: ' + m.message); stop(); } };
+  document.getElementById('start').disabled = true; document.getElementById('stop').disabled = false;
+};
+function stop() { try { ws.send(JSON.stringify({ type: 'end' })); ws.close(); } catch {} stream?.getTracks().forEach(t => t.stop()); ctx?.close();
+  document.getElementById('start').disabled = false; document.getElementById('stop').disabled = true; }
+document.getElementById('stop').onclick = stop;
+</script>

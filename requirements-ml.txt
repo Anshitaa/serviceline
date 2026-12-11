@@ -1,0 +1,4 @@
+# Fine-tuning and evaluation of the intent model (not needed by the API image).
+-r requirements-dev.txt
+torch==2.15.0
+transformers==5.27.1

@@ -1,0 +1,196 @@
+"""Hand-written caller phrasings, by label. Roughly half of each job type's phrasings never use a word from the
+tenant's synonym list ("the unit outside hums but no cold air comes out"), which is where keyword matching breaks.
+Data is synthetic; nothing here comes from real callers."""
+
+JOBS: dict[str, list[str]] = {
+    "ac_repair": [
+        "my AC stopped cooling", "the air conditioner is running but only blowing warm air",
+        "our A/C is making a loud rattling noise and the house won't cool down", "the AC unit outside is frozen over with ice",
+        "it's ninety degrees in my living room and the cooling system isn't doing anything",
+        "the thermostat says seventy but it feels like a sauna in here", "the unit outside hums but no cold air comes out of the vents",
+        "my upstairs bedrooms are sweltering and the system just runs all day",
+        "the condenser fan outside isn't spinning and the house is getting hot", "cold air stopped coming from the vents yesterday",
+        "air conditioning went out during the heat wave", "I think my central air needs a recharge, it's not as cold as it was",
+        "the compressor keeps clicking and shutting off and the house stays hot", "our AC trips the breaker whenever it kicks on",
+        "the cooling in my apartment is really weak this summer", "ac keeps turning on and off every couple of minutes",
+        "my house won't get below eighty even with the air on", "the mini split in our bedroom stopped blowing cold",
+        "I need someone to look at my air conditioner, it smells musty when it runs",
+        "the vents are barely pushing out any air and what comes out isn't cold"],
+    "heating_repair": [
+        "my furnace won't turn on", "we have no heat and it's freezing in the house", "the heater is blowing cold air",
+        "the heat pump is stuck in defrost mode and the house is cold", "the pilot light keeps going out",
+        "it's chilly in here and the system clicks but never starts up", "the boiler is making banging noises and the radiators are lukewarm",
+        "nothing comes out of the vents when I turn the thermostat up in winter",
+        "our house is down to fifty-eight degrees and the unit isn't responding", "the furnace short cycles every few minutes",
+        "the baseboard heat in the bedroom stopped working", "my heating is not heating the upstairs at all",
+        "the system makes a dusty burning odor and then shuts itself off", "the blower runs but the air stays cold",
+        "it's been two days without warm air and the kids are bundled up", "the electric heat strips don't seem to be kicking in",
+        "my gas furnace igniter clicks over and over and nothing lights", "the thermostat is set to seventy-two but the house is stuck at sixty",
+        "our heater makes a loud screeching noise when it starts", "heat pump isn't keeping up and the house stays cold"],
+    "tune_up": [
+        "I'd like to schedule my annual tune-up", "can someone come do a maintenance visit before summer",
+        "just want a checkup on the system, nothing is broken", "I want to get the unit serviced before the season starts",
+        "it's been three years since anyone looked at our system and I'd like it inspected",
+        "do you offer a seasonal inspection and cleaning plan", "we just bought the house and want the whole system looked over",
+        "I need the filters changed and the coils cleaned", "routine service on the furnace, please",
+        "I'd like a preventive maintenance appointment for my air conditioner", "time for the yearly check-up on our heating and cooling",
+        "my warranty requires an annual service, can I book that", "nothing is wrong, I just want it looked at so it doesn't break in July",
+        "can you do a tune up on my system", "I'd like a full system inspection ahead of winter", "I want to sign up for the maintenance plan",
+        "we like to have everything cleaned and tested every spring", "just a routine visit to make sure the equipment is running efficiently",
+        "preventative care for our heating and air", "I need an inspection report for the home sale"],
+    "drain_clog": [
+        "my kitchen sink is clogged", "the shower drain is backed up", "water won't drain from the tub",
+        "the toilet keeps overflowing when I flush", "the sink fills with water and takes forever to empty",
+        "there's a gurgling sound in the pipes and the basin empties slowly", "something is stuck in the garbage disposal and nothing goes down",
+        "the bathroom sink is full of standing water", "I poured drain cleaner and it didn't help",
+        "the tub is holding about three inches of dirty water", "I think there's a blockage in the line, the toilet won't flush properly",
+        "my kitchen drain smells terrible and drains slowly", "the basement floor drain is backing up a little",
+        "water pools around my feet when I shower", "plunger didn't fix it, the sink is totally blocked", "we've got a clog in the main bathroom",
+        "the double sink in the kitchen gets stopped up whenever we run the dishwasher",
+        "roots might be blocking our line, everything empties so slowly", "the toilet is stopped up again", "bathtub water drains incredibly slow"],
+    "leak_repair": [
+        "there's a leak under my kitchen sink", "the faucet won't stop dripping", "water is leaking from the ceiling",
+        "a pipe in the basement has a small leak", "I found a wet spot on the wall and my water bill doubled",
+        "water is seeping out around the base of the toilet", "there's a puddle forming by the shut-off valve",
+        "the pipe under the bathroom vanity is sweating and the cabinet floor is soaked", "my hose bib outside sprays water from the handle",
+        "the showerhead keeps going drip drip drip all night", "I hear water running inside the wall when everything is off",
+        "there's a damp patch in the garage ceiling below the bathroom", "a joint on the copper line is weeping",
+        "the shutoff valve behind the toilet is leaking", "our kitchen faucet has a slow drip at the base",
+        "water stains are spreading on the dining room ceiling", "the supply line to the fridge is leaking onto the floor",
+        "my outdoor spigot leaks even when it's turned off", "the pipes under the sink are wet every morning",
+        "we've got moisture around the pipe fitting in the crawlspace"],
+    "water_heater": [
+        "my water heater is making a popping noise", "we have no hot water", "the pilot on our water heater tank won't stay lit",
+        "the water only gets lukewarm before running cold", "the shower goes ice cold after two minutes",
+        "I need to replace my tank, it's fifteen years old", "the tankless unit is showing an error code", "hot water runs out really fast now",
+        "the heating element in my electric tank must be burned out", "the water from the tap smells like rotten eggs when it's hot",
+        "the relief valve on the tank keeps hissing", "there's rust-colored water coming from the hot tap",
+        "our tank rumbles every time the shower runs", "the thermostat on the heater seems broken, it's scalding then cold",
+        "I'm getting hot water in the kitchen but not the bathroom", "the anode rod needs checking, the tank is old",
+        "hot water takes forever to arrive at the faucet", "the thing that warms our water quit this morning",
+        "we ran out of hot water in the middle of a shower again and the heater's old", "I want a quote on a new tankless system"],
+    "general_pest": [
+        "we have ants all over the kitchen counter", "I keep seeing cockroaches at night", "there are spiders in every corner of the basement",
+        "bugs are coming in through the windows", "something is crawling around my pantry and getting into the cereal",
+        "we've got tiny black insects near the sink", "fleas on the dog and now the carpets", "the house is full of silverfish in the bathroom",
+        "I think we have bed bugs, bites every morning", "there are a ton of flies swarming near the trash cans",
+        "I keep finding earwigs in the shower", "stink bugs have invaded the attic", "I need a quarterly pest treatment for the whole house",
+        "carpenter ants are coming out of the baseboard", "crickets are loud in the garage and everywhere",
+        "I need the perimeter sprayed, we get all kinds of creepy crawlies", "mosquitoes in the yard are unbearable",
+        "little moths are flying out of the kitchen cabinets", "centipedes keep showing up in the bathroom",
+        "we have roaches in our apartment building and need treatment"],
+    "rodent": [
+        "I heard mice in the attic", "there's a rat running along the fence", "I found droppings in the kitchen drawers",
+        "something is scratching inside the walls at night", "we have a rodent problem in the garage", "a mouse ran across the living room floor",
+        "there are gnaw marks on the pantry boxes", "I think squirrels got into the attic and are nesting",
+        "I smell something dead in the wall, probably a rat", "traps haven't worked and we're still hearing little feet overhead",
+        "tiny creatures keep chewing through the insulation in the crawlspace", "we've been catching mice every night",
+        "I saw a rat by the trash bin", "something is getting in the cabinet under the sink and leaving droppings",
+        "there's a hole chewed through the bottom of the pantry door", "rats in the yard are coming into the house",
+        "scurrying noises in the ceiling after dark", "we need exclusion work, they keep getting in through the garage",
+        "I found a nest of shredded paper in the attic", "mice again, third time this winter"],
+    "termite": [
+        "I think we have termites", "there are mud tubes along the foundation wall", "I found wings on the windowsill and the wood sounds hollow",
+        "the baseboards are crumbling and there's fine sawdust-like frass", "a termite inspector flagged damage in the crawlspace",
+        "we saw swarmers inside the house last weekend", "can I get a termite treatment quote", "wood around the door frame looks damaged and soft",
+        "tapping the deck beams gives a hollow sound", "I need a wood-destroying insect inspection for the sale",
+        "our neighbors had termites and I want to be checked", "tiny piles of what looks like pellets under the window",
+        "there's mud running up the concrete near the water meter", "bubbling paint on the wall and tunnels in the drywall",
+        "the termites are back after last year's treatment", "do you do bait stations for subterranean colonies",
+        "the floor feels spongy by the bathroom and I saw flying insects with wings", "I want a preventative termite barrier before we build",
+        "I'm seeing discarded wings all over the garage", "something is eating the wooden beams in the basement"],
+}
+
+EMERGENCY: dict[str, list[str]] = {  # danger phrasing, matched to the business the caller phoned
+    "demo_hvac": [
+        "I smell gas in the basement near the furnace", "my carbon monoxide alarm is going off", "there's smoke coming out of the vents",
+        "I think there's a gas leak, it smells like rotten eggs", "the CO detector keeps beeping and we all feel dizzy",
+        "smoke is pouring from the furnace", "I can smell gas near the heater", "there's a burning smell and smoke from the unit",
+        "carbon monoxide detector went off in the hallway", "the whole house smells like gas",
+        "the alarm is warning about dangerous fumes and my kids have headaches", "something is on fire inside the air handler",
+        "there's a hissing sound and a strong rotten egg odor", "sparks and flames in the furnace cabinet",
+        "I walked in and the whole place reeks of natural gas", "the furnace is smoking and I can see flames behind the panel",
+        "my carbon monoxide detector is screaming and the kids seem lethargic", "gray smoke is drifting out of the return vent",
+        "there's a sulfur smell by the water heater and furnace closet and I'm worried about the gas line",
+        "the heater is sparking and there's a burning plastic smell", "the CO alarm went off twice tonight",
+        "I smell something like rotten eggs in the utility room", "thick black smoke came from the AC unit when it started",
+        "we evacuated the house, the alarm says carbon monoxide"],
+    "demo_plumbing": [
+        "a pipe burst and water is pouring through the ceiling", "the basement is flooding right now", "sewage is coming up through the floor drain",
+        "there's a sewer backup in the bathroom", "water is gushing from the wall and I can't shut it off",
+        "the main line broke and the yard is a lake", "raw sewage all over the laundry room", "our kitchen is under two inches of water",
+        "the toilet is spewing waste onto the bathroom floor", "a burst pipe in the attic is soaking everything",
+        "a pipe exploded in the wall and water is everywhere", "the whole first floor is underwater",
+        "a supply line let go and water is spraying across the room", "the city sewer is pushing wastewater up into our tub",
+        "the water is rising in the garage and it's near the outlets", "the ceiling collapsed from a pipe that burst upstairs",
+        "the water heater ruptured and the whole utility closet is flooded", "there's an inch of water covering the floor and it keeps coming",
+        "the sump overflowed and sewage water is pouring in", "pipes froze and split, water is pouring out",
+        "wastewater is bubbling out of every drain in the house", "the washing machine hose broke and the laundry room is under water"],
+    "demo_pest": [
+        "there's a huge wasp nest by the front door and kids play there", "a bee swarm just landed on our porch",
+        "my son was stung and his face is swelling", "my daughter is having an allergic reaction to a bite",
+        "hornets are attacking whenever we go in the yard", "we got stung several times and my husband is having trouble breathing",
+        "a swarm of bees has taken over our chimney", "a giant hive of wasps in the wall and they're coming inside",
+        "she got bitten by something and her throat is closing", "there's a wasp nest the size of a basketball over the garage",
+        "he's been stung and is wheezing", "a swarm is hanging off the playground set where the kids are",
+        "a nest of hornets is hanging by our front steps and my toddler plays out there", "hundreds of bees are pouring out of the wall into the kitchen",
+        "my husband is allergic and just got stung on the neck", "his lips are swelling after the ant bites",
+        "there's a huge swarm in the backyard tree and the kids are outside", "killer bees took over the shed",
+        "she's gone pale and dizzy after a spider bite", "he got into a yellow jacket nest and is covered in stings",
+        "there's a wasp nest right above the door where the school bus picks up", "she was stung on the tongue and is struggling to breathe"],
+}
+
+OUT_OF_SCOPE = [  # work none of these businesses does
+    "I need my roof replaced", "the pool pump stopped working", "my dishwasher won't start", "the dryer isn't heating",
+    "can you fix my fence", "I want my lawn treated for grubs", "the washing machine is shaking violently", "my garage door opener broke",
+    "I need an electrician for a dead outlet", "can you install solar panels", "my car won't start",
+    "the refrigerator stopped cooling and the food is warm", "I need a locksmith, I'm locked out", "can someone paint my living room",
+    "I need my gutters cleaned", "the hot tub heater is broken", "the chimney needs sweeping", "my sprinkler system is broken",
+    "I want to hire someone to mow my yard", "my TV won't turn on", "the internet is down at my house", "a tree fell on the shed",
+    "I need a handyman to hang some shelves", "the stove burner won't light", "my oven stopped heating"]
+
+INTENTS: dict[str, list[str]] = {
+    "accept": [
+        "yes that works", "sure sounds good", "perfect, book it", "okay that time is fine", "yep let's do it", "that works for me",
+        "yeah go ahead", "tomorrow morning is great, please book it", "that's fine", "alright I'll take it", "works for me", "yes please",
+        "ok", "sounds great, thank you", "great, let's go with that", "that'll do", "mm-hmm yes", "yes, that's perfect", "uh huh that works",
+        "fine by me", "all right let's do it"],
+    "reject": [
+        "no that doesn't work for me", "do you have anything else", "can we do a different time", "that's not good, I'm at work then",
+        "I can't do mornings", "is there something later in the day", "another day would be better", "no, I need it earlier",
+        "that time won't work", "any other options", "hmm not that one", "I'm busy then", "can you do the following day instead",
+        "what else do you have", "something in the afternoon instead", "the day after is better for me", "nope, not tomorrow",
+        "that slot is not good", "could we try a different slot", "I'd rather go later",
+        "that doesn't work, I work until six"],
+    "decline": [
+        "never mind", "I'll pass", "forget it", "that's too expensive", "I'll call someone else", "no thanks",
+        "that's too much for a diagnostic", "I think I'll shop around", "I'm going to go with another company",
+        "cancel that, forget I called", "too pricey for me", "I'll try another company", "not interested anymore",
+        "let me think about it and call back", "I'll figure something out myself", "this is more than I want to spend",
+        "no, I don't want to book", "actually, never mind", "skip it", "I'll find someone cheaper",
+        ],
+    "price_question": [
+        "how much does that cost", "what do you charge for a visit", "what's the diagnostic fee", "is there a fee just to come out",
+        "what's the price", "how much is the service call", "what will it run me", "do you charge to look at it",
+        "how much would a visit be", "can you give me a rough cost", "what are your rates", "is the estimate free",
+        "what does the technician charge", "how much is it going to be", "what's it cost to have someone come out",
+        "do you have a trip fee", "what does the diagnostic run", "is there a charge for coming out", "how pricey is this",
+        "what's the damage on that"],
+    "human_request": [
+        "can I talk to a real person", "let me speak to a human", "I want a representative", "put me through to someone",
+        "connect me with an actual person", "is there a person I can talk to", "I'd rather speak to a human being",
+        "transfer me to your office", "can I get a manager", "I don't want to talk to a robot", "get me a live agent",
+        "operator please", "I need to speak with someone at the company", "can someone from the office call me",
+        "I want to talk to somebody real", "give me a human", "I prefer a real person", "representative please",
+        "can I speak to the owner", "are you a real person", "please hand me to a person", "I need a human to help me with this",
+        "can I be transferred to a dispatcher"],
+}
+
+# utterances that carry no intent, job, danger or out-of-scope request (answers to "name? zip? phone? when?")
+FILLERS = ["my zip is 85004", "it's 85281", "Sam Rivera", "my name is James Carter", "this is Maria Gomez", "it's 480 555 0199",
+           "602-555-0142", "tomorrow morning", "sometime in the afternoon", "any day this week", "this evening if possible",
+           "the zip code is 85016", "call me Priya Shah", "my number is 623 555 0177", "I'm flexible on timing", "Thursday would be best",
+           "I'm in Tempe", "hi", "hello", "good morning", "um, hold on one second", "sorry, can you say that again", "I'm at home all day"]
+
+PREFIXES = ["", "", "", "", "hi, ", "hey, ", "um, ", "yeah, ", "so, ", "hello, ", "okay so ", "good morning, ", "yeah so "]
+SUFFIXES = ["", "", "", "", " please", " thanks", ", I think", " if you can", " right now", " as soon as possible"]

@@ -18,14 +18,14 @@ Inspired by the problem space of AI revenue engines for essential services. **In
 | Voice round-trip eval (TTS -> STT -> agent vs plain text) | Built; tested with fakes. Real run needs keys and spends credits |
 | React/TypeScript dashboard (`/dashboard`): variant comparison, accuracy by scenario, kind x customer heatmap, latency histogram, failed-call transcripts, try-the-agent chat | Built; typechecked, unit-tested, loaded and clicked through in a browser |
 | RAG onboarding: handbook -> Chroma vector index -> retrieval -> config with cited evidence -> validation -> generated tests -> go-live gate | Built, tested. Offline extractor + lexical embeddings; **LLM extractor only tested against a fake client** |
-| Fine-tuned intent model vs prompted baseline | Not built yet |
+| Fine-tuned intent model vs keyword extractor (small encoder, trained locally) | Built and evaluated; see below. **No prompted-LLM baseline run (needs an API key)** |
 | Docker image, compose stack, OpenTelemetry traces, Prometheus metrics, CI workflow | Built; image built and a traced call inspected in Jaeger locally. **Not deployed to any cloud host.** CI (tests, dashboard build, Docker build and readiness check) passes on GitHub |
 
 ## Run it
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest                      # 78 tests
+.venv/bin/python -m pytest                      # 93 tests
 (cd dashboard && npm install && npm test && npm run build)   # 7 tests, then build to dashboard/dist
 .venv/bin/python -m serviceline.harness --calls 1000 --concurrency 250
 .venv/bin/uvicorn serviceline.api:app           # then POST /v1/calls, /v1/calls/{id}/turn
@@ -147,3 +147,53 @@ docker compose up --build    # API + dashboard :8000, Jaeger (traces) :16686, Pr
   store first. Not done, and not claimed.
 - **Verified:** image builds, the compose stack starts, a booking call produced the expected trace tree in Jaeger with no
   caller data in it, and Prometheus scraped the metrics. **Not verified:** a cloud deployment (nothing is hosted anywhere).
+
+## Fine-tuned language model vs keyword extraction
+
+`serviceline/ml/` fine-tunes a small encoder (MiniLM, 22M parameters, about a minute on a laptop) to read what a caller
+means: job types, out-of-scope requests, danger, and intent (accept, reject, decline, price question, human request). ZIP,
+phone, name and day stay with the deterministic extractor, since a model adds nothing for exact strings.
+
+```bash
+pip install -r requirements-ml.txt
+python -m serviceline.ml.train --base sentence-transformers/all-MiniLM-L6-v2 --lr 1e-4 --out models/minilm-v1
+python -m serviceline.ml.evaluate --model models/minilm-v1        # prints the table below, writes reports/finetune_eval.json
+python -m serviceline.harness --llm finetuned --variants baseline # end to end, through the whole agent
+```
+
+**Data.** About 150 hand-written phrasings per label group (`ml/phrases.py`), expanded with greetings, typos and
+speech-to-text damage. Splits are by base phrasing, so a test phrasing never appears in training, and a test checks that.
+A separate 47-case challenge set (negations, typos, danger described without keywords, requests for other trades) is
+never used for training or model selection. Model and danger threshold were chosen on the dev split only.
+
+| System | Test (440, unseen phrasings) | Challenge (47, hand-written) | End to end (1,000 simulated calls) |
+|---|---|---|---|
+| Keyword extractor (what the agent used) | 33% all fields exact | 53% | 100% booked correctly |
+| Fine-tuned, model only | **76%** | 64% | 78% |
+| Keyword first, model as fallback (default) | 59% | **70%** | 100% |
+
+Reading it honestly:
+- **The model wins where keywords are blind.** Intent accuracy 64% to 97%, and danger described without a keyword
+  (for example "the toilet is spewing waste onto the floor") goes from 33% to 84-94% recall.
+- **The model alone is worse than keywords on plain wording.** "My water heater stopped working" came back as
+  out-of-scope. Booking accuracy on the simulated callers fell from 100% to 78%. One false danger flag in a
+  five-turn call is enough to transfer it, so small per-turn error rates compound.
+- **So the default is keyword-first with the model as fallback**: keywords decide where they fire; the model adds
+  keyword-free danger, a second job type, and intent the keywords miss, only above a confidence cutoff (0.8 danger,
+  0.95 intent, chosen on the simulated calls, not on the test or challenge sets).
+- **Danger false alarms are real**: the model alone flags about 13% of non-danger test utterances; fallback mode, about 5%.
+  A false alarm costs a transfer to a human. A miss costs more, which is why the threshold favors recall.
+- **Cost:** about 4.5 ms per utterance on an M3 (MPS), against 0.05 ms for keywords.
+- The challenge-set job-type score is where model-only loses most (68% vs 85%); negated danger ("no gas smell, the
+  furnace just won't start") stays weak in every system.
+
+Caveats that matter:
+- All data is synthetic and written by one person, and the test set deliberately stresses keyword-free wording, so the keyword
+  numbers are a stress test, not a forecast. There is no real caller data here.
+- I looked at test failures once while adding danger phrasings, so the test numbers are slightly optimistic. The challenge set
+  was not used that way. A unit test caught six challenge utterances that had also been in the training bank; they were removed
+  and everything was retrained.
+- Job-type labels are fixed to the nine job types of the three demo businesses. A business onboarded from a handbook
+  would need retraining; its keyword path works without it.
+- No prompted-LLM baseline was run (no API key here). `evaluate --anthropic` runs one on the same cases.
+- This is supervised fine-tuning. Nothing here uses reinforcement learning, and nothing claims to.

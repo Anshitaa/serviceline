@@ -1,0 +1,191 @@
+{
+ "systems": {
+  "keyword": {
+   "test": {
+    "n": 440,
+    "intent_accuracy": 0.641,
+    "emergency": {
+     "precision": 1.0,
+     "recall": 0.333,
+     "f1": 0.5,
+     "false_alarms": 0,
+     "missed": 72
+    },
+    "unsupported": {
+     "precision": 0.944,
+     "recall": 0.5,
+     "f1": 0.654,
+     "false_alarms": 4,
+     "missed": 67
+    },
+    "job_types_exact": 0.877,
+    "all_fields_exact": 0.332,
+    "by_kind": {
+     "emergency": 0.222,
+     "filler": 0.708,
+     "intent": 0.308,
+     "job": 0.353,
+     "negated_danger": 0.357,
+     "out_of_scope": 0.5,
+     "two_jobs": 0.259
+    },
+    "latency_ms_p50": 0.07,
+    "latency_ms_p95": 0.1
+   },
+   "challenge": {
+    "n": 47,
+    "intent_accuracy": 0.872,
+    "emergency": {
+     "precision": 0.429,
+     "recall": 0.429,
+     "f1": 0.429,
+     "false_alarms": 4,
+     "missed": 4
+    },
+    "unsupported": {
+     "precision": 1.0,
+     "recall": 0.75,
+     "f1": 0.857,
+     "false_alarms": 0,
+     "missed": 2
+    },
+    "job_types_exact": 0.85,
+    "all_fields_exact": 0.532,
+    "by_kind": {
+     "challenge": 0.667,
+     "danger_no_keyword": 0.0,
+     "negated_danger": 0.375,
+     "stt": 0.5
+    },
+    "latency_ms_p50": 0.05,
+    "latency_ms_p95": 0.07
+   }
+  },
+  "finetuned (model only)": {
+   "test": {
+    "n": 440,
+    "intent_accuracy": 0.966,
+    "emergency": {
+     "precision": 0.703,
+     "recall": 0.944,
+     "f1": 0.806,
+     "false_alarms": 43,
+     "missed": 6
+    },
+    "unsupported": {
+     "precision": 0.94,
+     "recall": 0.59,
+     "f1": 0.725,
+     "false_alarms": 5,
+     "missed": 55
+    },
+    "job_types_exact": 0.91,
+    "all_fields_exact": 0.755,
+    "by_kind": {
+     "emergency": 0.944,
+     "filler": 0.625,
+     "intent": 0.942,
+     "job": 0.511,
+     "negated_danger": 0.786,
+     "out_of_scope": 0.708,
+     "two_jobs": 0.667
+    },
+    "latency_ms_p50": 4.5,
+    "latency_ms_p95": 5.1
+   },
+   "challenge": {
+    "n": 47,
+    "intent_accuracy": 0.936,
+    "emergency": {
+     "precision": 0.583,
+     "recall": 1.0,
+     "f1": 0.737,
+     "false_alarms": 5,
+     "missed": 0
+    },
+    "unsupported": {
+     "precision": 0.857,
+     "recall": 0.75,
+     "f1": 0.8,
+     "false_alarms": 1,
+     "missed": 2
+    },
+    "job_types_exact": 0.675,
+    "all_fields_exact": 0.638,
+    "by_kind": {
+     "challenge": 0.6,
+     "danger_no_keyword": 1.0,
+     "negated_danger": 0.5,
+     "stt": 0.75
+    },
+    "latency_ms_p50": 4.61,
+    "latency_ms_p95": 4.93
+   }
+  },
+  "keyword + model fallback": {
+   "test": {
+    "n": 440,
+    "intent_accuracy": 0.748,
+    "emergency": {
+     "precision": 0.835,
+     "recall": 0.843,
+     "f1": 0.839,
+     "false_alarms": 18,
+     "missed": 17
+    },
+    "unsupported": {
+     "precision": 0.954,
+     "recall": 0.769,
+     "f1": 0.851,
+     "false_alarms": 5,
+     "missed": 31
+    },
+    "job_types_exact": 0.925,
+    "all_fields_exact": 0.591,
+    "by_kind": {
+     "emergency": 0.574,
+     "filler": 0.583,
+     "intent": 0.788,
+     "job": 0.482,
+     "negated_danger": 0.5,
+     "out_of_scope": 0.625,
+     "two_jobs": 0.481
+    },
+    "latency_ms_p50": 4.5,
+    "latency_ms_p95": 4.94
+   },
+   "challenge": {
+    "n": 47,
+    "intent_accuracy": 0.915,
+    "emergency": {
+     "precision": 0.583,
+     "recall": 1.0,
+     "f1": 0.737,
+     "false_alarms": 5,
+     "missed": 0
+    },
+    "unsupported": {
+     "precision": 1.0,
+     "recall": 0.875,
+     "f1": 0.933,
+     "false_alarms": 0,
+     "missed": 1
+    },
+    "job_types_exact": 0.85,
+    "all_fields_exact": 0.702,
+    "by_kind": {
+     "challenge": 0.733,
+     "danger_no_keyword": 1.0,
+     "negated_danger": 0.375,
+     "stt": 0.75
+    },
+    "latency_ms_p50": 4.6,
+    "latency_ms_p95": 4.88
+   }
+  }
+ },
+ "n": {
+  "test": 440,
+  "challenge": 47
+ }
+}

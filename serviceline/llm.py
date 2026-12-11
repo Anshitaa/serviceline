@@ -266,4 +266,7 @@ def make_llm(kind: str | None = None, seed: int = 0, latency_ms: float = 120.0) 
     kind = kind or os.environ.get("SERVICELINE_LLM", "mock")
     if kind == "anthropic":
         return AnthropicLLM()
+    if kind == "finetuned":  # needs `pip install -r requirements-ml.txt` and a trained model (python -m serviceline.ml.train)
+        from .ml.finetuned_llm import FineTunedLLM
+        return FineTunedLLM(os.environ.get("SERVICELINE_MODEL_DIR", "models/minilm-v1"), seed=seed, latency_ms=latency_ms)
     return MockLLM(seed=seed, latency_ms=latency_ms)

@@ -19,7 +19,7 @@ Inspired by the problem space of AI revenue engines for essential services. **In
 | React/TypeScript dashboard (`/dashboard`): variant comparison, accuracy by scenario, kind x customer heatmap, latency histogram, failed-call transcripts, try-the-agent chat | Built; typechecked, unit-tested, loaded and clicked through in a browser |
 | RAG onboarding: handbook -> Chroma vector index -> retrieval -> config with cited evidence -> validation -> generated tests -> go-live gate | Built, tested. Offline extractor + lexical embeddings; **LLM extractor only tested against a fake client** |
 | Fine-tuned intent model vs prompted baseline | Not built yet |
-| Docker image, compose stack, OpenTelemetry traces, Prometheus metrics, CI workflow | Built; image built and a traced call inspected in Jaeger locally. **Not deployed to any cloud host; CI workflow has not run on GitHub yet** |
+| Docker image, compose stack, OpenTelemetry traces, Prometheus metrics, CI workflow | Built; image built and a traced call inspected in Jaeger locally. **Not deployed to any cloud host.** CI (tests, dashboard build, Docker build and readiness check) passes on GitHub |
 
 ## Run it
 
